@@ -1,5 +1,4 @@
 import type { NextFunction, Request, Response } from "express";
-import { createRemoteJWKSet, jwtVerify } from "jose";
 import mongoose from "mongoose";
 import { env } from "../config/env";
 import { User, type UserRole } from "../models/User";
@@ -19,7 +18,22 @@ export interface AuthRequest extends Request {
   user?: AuthenticatedUser;
 }
 
-const jwks = createRemoteJWKSet(new URL(env.jwksUrl));
+type JoseModule = typeof import("jose", { with: { "resolution-mode": "import" } });
+
+let joseLoader: Promise<{
+  jwks: ReturnType<JoseModule["createRemoteJWKSet"]>;
+  jwtVerify: JoseModule["jwtVerify"];
+}> | null = null;
+
+function getJoseVerifier() {
+  if (!joseLoader) {
+    joseLoader = import("jose").then((mod) => ({
+      jwks: mod.createRemoteJWKSet(new URL(env.jwksUrl)),
+      jwtVerify: mod.jwtVerify,
+    }));
+  }
+  return joseLoader;
+}
 
 function extractBearerToken(req: Request): string | null {
   const authHeader = req.headers.authorization;
@@ -60,6 +74,7 @@ export async function requireAuth(
       throw ApiError.unauthorized("Missing Bearer authentication token");
     }
 
+    const { jwks, jwtVerify } = await getJoseVerifier();
     const { payload } = await jwtVerify(token, jwks, {
       clockTolerance: 30,
     });
@@ -97,7 +112,7 @@ export async function requireAuth(
       name: dbUser.name,
       image: dbUser.image ?? "",
       role: (dbUser.role ?? "customer") as UserRole,
-      isActive: dbUser.isActive !== false,
+      isActive: true,
       businessName: dbUser.businessName ?? "",
     };
 

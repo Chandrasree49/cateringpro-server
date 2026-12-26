@@ -8,6 +8,16 @@ import { notFound } from "./middlewares/notFound";
 import { errorHandler } from "./middlewares/errorHandler";
 import { sendResponse } from "./utils/sendResponse";
 
+import paymentRoutes, { handleStripeWebhook } from "./routes/payment.routes";
+import userRoutes from "./routes/user.routes";
+import categoryRoutes from "./routes/category.routes";
+import packageRoutes from "./routes/package.routes";
+import bookingRoutes from "./routes/booking.routes";
+import reviewRoutes from "./routes/review.routes";
+import contactRoutes from "./routes/contact.routes";
+import aiRoutes from "./routes/ai.routes";
+import analyticsRoutes from "./routes/analytics.routes";
+
 const app = express();
 
 app.set("trust proxy", 1);
@@ -21,7 +31,6 @@ app.use(
 app.use(
   cors({
     origin(origin, callback) {
-      // Allow non-browser tools (curl, webhooks, server-to-server)
       if (!origin) {
         callback(null, true);
         return;
@@ -43,7 +52,12 @@ if (!env.isProduction) {
   app.use(morgan("dev"));
 }
 
-// NOTE: Stripe webhook route (requiring raw body) will be mounted here before express.json()
+// Mount Stripe Webhook with raw body parser BEFORE express.json()
+app.post(
+  "/api/payments/webhook",
+  express.raw({ type: "application/json" }),
+  handleStripeWebhook,
+);
 
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true, limit: "2mb" }));
@@ -76,7 +90,15 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
-// Domain API routes will be mounted here
+app.use("/api/users", userRoutes);
+app.use("/api/categories", categoryRoutes);
+app.use("/api/packages", packageRoutes);
+app.use("/api/bookings", bookingRoutes);
+app.use("/api/payments", paymentRoutes);
+app.use("/api/reviews", reviewRoutes);
+app.use("/api/contact", contactRoutes);
+app.use("/api/ai", aiRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
