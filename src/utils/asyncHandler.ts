@@ -6,4 +6,5 @@ export const asyncHandler =
   ): RequestHandler =>
   (req, res, next) => {
     Promise.resolve(fn(req as TReq, res, next)).catch(next);
+    
   };
