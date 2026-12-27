@@ -45,7 +45,6 @@ const transactionSchema = new Schema<ITransaction>(
   { timestamps: true },
 );
 
-// Prevent duplicate Paid transactions for the exact same booking at the database layer
 transactionSchema.index(
   { bookingId: 1, status: 1 },
   {

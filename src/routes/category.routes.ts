@@ -21,7 +21,6 @@ const categoryCreateSchema = z.object({
 
 const categoryUpdateSchema = categoryCreateSchema.partial();
 
-// PUBLIC: Active categories with package counts
 router.get(
   "/",
   asyncHandler(async (_req, res) => {
@@ -64,7 +63,7 @@ router.get(
   }),
 );
 
-// ADMIN: All categories including inactive
+
 router.get(
   "/all",
   requireAuth,
@@ -104,7 +103,7 @@ router.get(
   }),
 );
 
-// ADMIN: Create category
+
 router.post(
   "/",
   requireAuth,
@@ -133,7 +132,7 @@ router.post(
   }),
 );
 
-// ADMIN: Update category
+
 router.patch(
   "/:id",
   requireAuth,
@@ -168,7 +167,7 @@ router.patch(
   }),
 );
 
-// ADMIN: Delete category (blocked if active packages use it)
+
 router.delete(
   "/:id",
   requireAuth,

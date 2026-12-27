@@ -45,7 +45,7 @@ const adminUserQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(12),
 });
 
-// Get logged-in user's full profile
+
 router.get(
   "/me",
   requireAuth,
@@ -61,7 +61,7 @@ router.get(
   }),
 );
 
-// Update logged-in user's own profile (cannot modify role or isActive)
+
 router.patch(
   "/me",
   requireAuth,
@@ -108,7 +108,7 @@ router.patch(
   }),
 );
 
-// ADMIN: List all customers (searchable & paginated)
+
 router.get(
   "/admin/customers",
   requireAuth,
@@ -146,7 +146,7 @@ router.get(
   }),
 );
 
-// ADMIN: List all catering managers with aggregated package & booking counts
+
 router.get(
   "/admin/managers",
   requireAuth,
@@ -222,7 +222,7 @@ router.get(
   }),
 );
 
-// ADMIN: Authorize an existing registered user as a Catering Manager by email
+
 router.post(
   "/admin/managers",
   requireAuth,
@@ -259,7 +259,7 @@ router.post(
   }),
 );
 
-// ADMIN: Get individual user or manager details with packages & bookings
+
 router.get(
   "/admin/:id",
   requireAuth,

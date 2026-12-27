@@ -371,7 +371,7 @@ async function runSeed() {
     );
   }
 
-  // Promote ADMIN_EMAIL if configured and user has already registered via BetterAuth
+  
   if (process.env.ADMIN_EMAIL) {
     const adminUser = await User.findOneAndUpdate(
       { email: process.env.ADMIN_EMAIL.toLowerCase() },

@@ -25,9 +25,7 @@ const verifySessionSchema = z.object({
   bookingId: z.string().refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid booking ID"),
 });
 
-/**
- * Idempotent helper: marks a booking + transaction Paid after server-side Stripe verification.
- */
+
 async function markPaymentPaid(params: {
   bookingId: string;
   sessionId: string;
@@ -87,10 +85,7 @@ async function markPaymentPaid(params: {
   return { booking, transaction: tx };
 }
 
-/**
- * Stripe Webhook handler — MUST be mounted with express.raw({ type: "application/json" })
- * BEFORE express.json().
- */
+
 export async function handleStripeWebhook(req: Request, res: Response): Promise<void> {
   if (!env.STRIPE_WEBHOOK_SECRET) {
     res.status(400).send("Webhook secret not configured");
@@ -159,7 +154,7 @@ export async function handleStripeWebhook(req: Request, res: Response): Promise<
   }
 }
 
-// CUSTOMER: Create Stripe Checkout session (ONLY after Completed status, full amount from DB)
+
 router.post(
   "/create-checkout-session",
   requireAuth,
@@ -194,7 +189,7 @@ router.post(
     const successUrl = `${env.primaryClientUrl}/dashboard/customer/bookings/${booking._id}?payment=success&session_id={CHECKOUT_SESSION_ID}`;
     const cancelUrl = `${env.primaryClientUrl}/dashboard/customer/bookings/${booking._id}?payment=cancelled`;
 
-    // Strictly use server-stored totalAmount (never frontend input)
+    
     const unitAmount = Math.round(booking.totalAmount * 100);
 
     const session = await stripe.checkout.sessions.create({
@@ -254,7 +249,7 @@ router.post(
   }),
 );
 
-// CUSTOMER: Server-side verification on redirect back from Stripe Checkout
+
 router.post(
   "/verify-session",
   requireAuth,
@@ -301,7 +296,7 @@ router.post(
   }),
 );
 
-// CUSTOMER: Payment history
+
 router.get(
   "/customer/mine",
   requireAuth,
@@ -320,7 +315,7 @@ router.get(
   }),
 );
 
-// MANAGER: Payment & revenue overview
+
 router.get(
   "/manager/mine",
   requireAuth,
@@ -373,7 +368,7 @@ router.get(
   }),
 );
 
-// ADMIN: All transactions across platform
+
 router.get(
   "/admin/all",
   requireAuth,

@@ -18,7 +18,7 @@ const createReviewSchema = z.object({
   comment: z.string().trim().min(5, "Please share at least a short review").max(1000),
 });
 
-// PUBLIC: Latest reviews for homepage testimonials
+
 router.get(
   "/",
   asyncHandler(async (req, res) => {
@@ -37,7 +37,7 @@ router.get(
   }),
 );
 
-// PUBLIC: Reviews for a specific package
+
 router.get(
   "/package/:packageId",
   asyncHandler(async (req, res) => {
@@ -58,7 +58,7 @@ router.get(
   }),
 );
 
-// CUSTOMER: Submit review for completed & paid booking
+
 router.post(
   "/",
   requireAuth,
@@ -92,7 +92,7 @@ router.post(
       comment,
     });
 
-    // Update package rating summary via aggregation
+    
     const stats = await Review.aggregate([
       { $match: { packageId: booking.packageId } },
       {

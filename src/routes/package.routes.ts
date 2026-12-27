@@ -16,20 +16,44 @@ const router = Router();
 const menuItemSchema = z.object({
   _id: z.string().optional(),
   name: z.string().trim().min(2, "Item name is required").max(100),
-  description: z.string().trim().min(3, "Item description is required").max(400),
+  description: z
+    .string()
+    .trim()
+    .min(3, "Item description is required")
+    .max(400),
   foodCategory: z.enum(FOOD_CATEGORIES),
-  image: z.string().trim().url("Invalid menu item image URL").or(z.literal("")).optional(),
+  image: z
+    .string()
+    .trim()
+    .url("Invalid menu item image URL")
+    .or(z.literal(""))
+    .optional(),
 });
 
 const packageCreateSchema = z.object({
   name: z.string().trim().min(3, "Package name is required").max(120),
-  description: z.string().trim().min(10, "Package description must be at least 10 characters").max(2000),
-  categoryId: z.string().refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid category"),
-  images: z.array(z.string().trim().url("Invalid image URL")).min(1, "At least one image is required"),
-  pricePerPerson: z.coerce.number().positive("Price per person must be greater than 0"),
-  minGuests: z.coerce.number().int().min(1, "Minimum guest count must be at least 1"),
+  description: z
+    .string()
+    .trim()
+    .min(10, "Package description must be at least 10 characters")
+    .max(2000),
+  categoryId: z
+    .string()
+    .refine((v) => mongoose.Types.ObjectId.isValid(v), "Invalid category"),
+  images: z
+    .array(z.string().trim().url("Invalid image URL"))
+    .min(1, "At least one image is required"),
+  pricePerPerson: z.coerce
+    .number()
+    .positive("Price per person must be greater than 0"),
+  minGuests: z.coerce
+    .number()
+    .int()
+    .min(1, "Minimum guest count must be at least 1"),
   additionalInfo: z.string().trim().max(1500).optional(),
-  menuItems: z.array(menuItemSchema).min(1, "At least one menu item is required"),
+  menuItems: z
+    .array(menuItemSchema)
+    .min(1, "At least one menu item is required"),
   isAvailable: z.boolean().optional(),
 });
 
@@ -47,18 +71,27 @@ const publicQuerySchema = z.object({
     .enum(["true", "false"])
     .transform((v) => v === "true")
     .optional(),
-  sort: z.enum(["newest", "price_asc", "price_desc", "rating"]).default("newest"),
+  sort: z
+    .enum(["newest", "price_asc", "price_desc", "rating"])
+    .default("newest"),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(9),
 });
 
-// PUBLIC: Challenge 1 — Backend Search, Filter, Sort & Pagination
 router.get(
   "/",
   validate(publicQuerySchema, "query"),
   asyncHandler(async (req, res) => {
-    const { search, category, minPrice, maxPrice, featured, sort, page, limit } =
-      req.query as unknown as z.infer<typeof publicQuerySchema>;
+    const {
+      search,
+      category,
+      minPrice,
+      maxPrice,
+      featured,
+      sort,
+      page,
+      limit,
+    } = req.query as unknown as z.infer<typeof publicQuerySchema>;
 
     const filter: Record<string, unknown> = {
       isVisible: true,
@@ -76,7 +109,9 @@ router.get(
       if (mongoose.Types.ObjectId.isValid(category)) {
         filter.categoryId = new mongoose.Types.ObjectId(category);
       } else {
-        const cat = await Category.findOne({ slug: category.toLowerCase() }).select("_id").lean();
+        const cat = await Category.findOne({ slug: category.toLowerCase() })
+          .select("_id")
+          .lean();
         if (!cat) {
           sendResponse(res, {
             message: "Packages retrieved",
@@ -128,10 +163,9 @@ router.get(
         totalPages: Math.max(1, Math.ceil(total / limit)),
       },
     });
-  }),
+  })
 );
 
-// MANAGER: Logged-in manager's own packages
 router.get(
   "/manager/mine",
   requireAuth,
@@ -149,17 +183,18 @@ router.get(
       message: "Your catering packages retrieved",
       data: packages,
     });
-  }),
+  })
 );
 
-// ADMIN: All packages across platform (search & filter)
 router.get(
   "/admin/all",
   requireAuth,
   authorize("admin"),
   asyncHandler(async (req, res) => {
-    const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
-    const category = typeof req.query.category === "string" ? req.query.category.trim() : "";
+    const search =
+      typeof req.query.search === "string" ? req.query.search.trim() : "";
+    const category =
+      typeof req.query.category === "string" ? req.query.category.trim() : "";
     const filter: Record<string, unknown> = { isArchived: { $ne: true } };
 
     if (search) {
@@ -180,10 +215,9 @@ router.get(
       message: "All packages retrieved",
       data: packages,
     });
-  }),
+  })
 );
 
-// PUBLIC: Single package details with included menu items, manager business info & reviews
 router.get(
   "/:id",
   asyncHandler(async (req, res) => {
@@ -196,7 +230,7 @@ router.get(
       .populate("categoryId", "name slug description")
       .populate(
         "managerId",
-        "name email image businessName businessDescription businessImage businessAddress businessPhone phone",
+        "name email image businessName businessDescription businessImage businessAddress businessPhone phone"
       )
       .lean();
 
@@ -214,10 +248,9 @@ router.get(
       message: "Package details retrieved",
       data: { ...pkg, reviews },
     });
-  }),
+  })
 );
 
-// MANAGER: Create package (with embedded menu items)
 router.post(
   "/",
   requireAuth,
@@ -228,7 +261,9 @@ router.post(
 
     const category = await Category.findById(body.categoryId).lean();
     if (!category || !category.isActive) {
-      throw ApiError.badRequest("Selected catering category does not exist or is inactive");
+      throw ApiError.badRequest(
+        "Selected catering category does not exist or is inactive"
+      );
     }
 
     const created = await Package.create({
@@ -258,10 +293,9 @@ router.post(
       message: "Catering package created successfully",
       data: populated,
     });
-  }),
+  })
 );
 
-// MANAGER (own only) or ADMIN: Update package
 router.patch(
   "/:id",
   requireAuth,
@@ -278,7 +312,10 @@ router.patch(
       throw ApiError.notFound("Catering package not found");
     }
 
-    if (req.user!.role === "manager" && String(existing.managerId) !== req.user!.id) {
+    if (
+      req.user!.role === "manager" &&
+      String(existing.managerId) !== req.user!.id
+    ) {
       throw ApiError.forbidden("You can only edit your own catering packages");
     }
 
@@ -293,9 +330,11 @@ router.patch(
     if (body.name !== undefined) existing.name = body.name;
     if (body.description !== undefined) existing.description = body.description;
     if (body.images !== undefined) existing.images = body.images;
-    if (body.pricePerPerson !== undefined) existing.pricePerPerson = body.pricePerPerson;
+    if (body.pricePerPerson !== undefined)
+      existing.pricePerPerson = body.pricePerPerson;
     if (body.minGuests !== undefined) existing.minGuests = body.minGuests;
-    if (body.additionalInfo !== undefined) existing.additionalInfo = body.additionalInfo;
+    if (body.additionalInfo !== undefined)
+      existing.additionalInfo = body.additionalInfo;
     if (body.isAvailable !== undefined) existing.isAvailable = body.isAvailable;
 
     if (body.menuItems !== undefined) {
@@ -305,7 +344,6 @@ router.patch(
       }));
     }
 
-    // Only Admin controls platform-wide visibility & featured flags
     if (req.user!.role === "admin") {
       if (body.isFeatured !== undefined) existing.isFeatured = body.isFeatured;
       if (body.isVisible !== undefined) existing.isVisible = body.isVisible;
@@ -322,10 +360,10 @@ router.patch(
       message: "Catering package updated successfully",
       data: populated,
     });
-  }),
+  })
 );
 
-// MANAGER (own only) or ADMIN: Delete (or archive if historical bookings exist)
+
 router.delete(
   "/:id",
   requireAuth,
@@ -341,14 +379,18 @@ router.delete(
       throw ApiError.notFound("Catering package not found");
     }
 
-    if (req.user!.role === "manager" && String(existing.managerId) !== req.user!.id) {
-      throw ApiError.forbidden("You can only delete your own catering packages");
+    if (
+      req.user!.role === "manager" &&
+      String(existing.managerId) !== req.user!.id
+    ) {
+      throw ApiError.forbidden(
+        "You can only delete your own catering packages"
+      );
     }
 
     const bookingCount = await Booking.countDocuments({ packageId: id });
     if (bookingCount > 0) {
-      // Preserve historical booking integrity by soft-archiving
-      existing.isArchived = true;
+        existing.isArchived = true;
       existing.isAvailable = false;
       existing.isVisible = false;
       existing.isFeatured = false;
@@ -367,7 +409,7 @@ router.delete(
       message: "Catering package deleted successfully",
       data: { archived: false, id },
     });
-  }),
+  })
 );
 
 export default router;

@@ -52,7 +52,7 @@ if (!env.isProduction) {
   app.use(morgan("dev"));
 }
 
-// Mount Stripe Webhook with raw body parser BEFORE express.json()
+
 app.post(
   "/api/payments/webhook",
   express.raw({ type: "application/json" }),
