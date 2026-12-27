@@ -43,7 +43,7 @@ const userSchema = new Schema<IUser>(
   },
   {
     timestamps: true,
-    collection: "user", // Shares BetterAuth's user collection
+    collection: "user", 
   },
 );
 

@@ -59,7 +59,7 @@ const ALLOWED_PROGRESS_TRANSITIONS: Record<BookingStatus, BookingStatus[]> = {
   Cancelled: [],
 };
 
-// CUSTOMER: Create booking request (strict server-side price calculation)
+
 router.post(
   "/",
   requireAuth,
@@ -83,7 +83,7 @@ router.post(
       );
     }
 
-    // Security invariant: never trust frontend price/total
+    
     const pricePerPerson = pkg.pricePerPerson;
     const totalAmount = pricePerPerson * body.guestCount;
     const categoryName =
@@ -136,7 +136,7 @@ router.post(
   }),
 );
 
-// CUSTOMER: My bookings
+
 router.get(
   "/mine",
   requireAuth,
@@ -160,7 +160,7 @@ router.get(
   }),
 );
 
-// MANAGER: Bookings for logged-in catering manager
+
 router.get(
   "/manager",
   requireAuth,
@@ -192,7 +192,7 @@ router.get(
   }),
 );
 
-// ADMIN: All bookings across platform with search & filters
+
 router.get(
   "/admin/all",
   requireAuth,
@@ -251,7 +251,7 @@ router.get(
   }),
 );
 
-// SHARED (authorized owner or admin): Single booking details
+
 router.get(
   "/:id",
   requireAuth,
@@ -296,7 +296,7 @@ router.get(
   }),
 );
 
-// CUSTOMER: Cancel a pending booking request
+
 router.patch(
   "/:id/cancel",
   requireAuth,
@@ -336,7 +336,6 @@ router.patch(
   }),
 );
 
-// MANAGER: Accept or Reject pending booking request (fixed price cannot be modified)
 router.patch(
   "/:id/respond",
   requireAuth,
@@ -393,8 +392,7 @@ router.patch(
   }),
 );
 
-// MANAGER: Update confirmed event progress (Confirmed -> Preparation -> In Progress -> Completed)
-// SECURITY: Cannot mark booking as Paid manually!
+
 router.patch(
   "/:id/progress",
   requireAuth,
@@ -444,7 +442,6 @@ router.patch(
   }),
 );
 
-// CUSTOMER: Report an issue on a booking
 router.post(
   "/:id/report-issue",
   requireAuth,
@@ -475,7 +472,7 @@ router.post(
   }),
 );
 
-// ADMIN: Resolve reported issue or cancel inappropriate booking
+
 router.patch(
   "/:id/admin-update",
   requireAuth,

@@ -25,7 +25,6 @@ const MONTH_NAMES = [
   "Dec",
 ];
 
-// CUSTOMER Dashboard Overview (MongoDB Aggregation)
 router.get(
   "/customer",
   requireAuth,
@@ -72,7 +71,6 @@ router.get(
   }),
 );
 
-// MANAGER Dashboard Overview (Challenge 3: MongoDB Aggregation Pipelines)
 router.get(
   "/manager",
   requireAuth,
@@ -180,7 +178,7 @@ router.get(
   }),
 );
 
-// ADMIN Dashboard Overview (Challenge 3: Platform-wide MongoDB Aggregation Pipelines)
+
 router.get(
   "/admin",
   requireAuth,

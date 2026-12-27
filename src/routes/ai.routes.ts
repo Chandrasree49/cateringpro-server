@@ -40,7 +40,7 @@ router.post(
   asyncHandler(async (req, res) => {
     const { message, history = [] } = req.body as z.infer<typeof chatSchema>;
 
-    // Fetch live platform catalog strictly from MongoDB so the AI never hallucinates
+    
     const [packages, categories] = await Promise.all([
       Package.find({ isVisible: true, isAvailable: true, isArchived: { $ne: true } })
         .populate("categoryId", "name")
@@ -128,7 +128,7 @@ ${JSON.stringify(catalogSummary, null, 2)}`;
       });
     } catch (err) {
       console.error("[Gemini AI Error]:", err);
-      // Graceful fallback using live catalog so the UI never crashes
+      
       sendResponse(res, {
         statusCode: 503,
         message:
